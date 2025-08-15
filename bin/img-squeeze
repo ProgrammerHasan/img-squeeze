@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+import minimist from "minimist";
+import { squeezeMany } from "../src/squeeze.js";
+
+const args = minimist(process.argv.slice(2), {
+  string: ["outDir", "format", "suffix"],
+  alias: {
+    o: "outDir",
+    f: "format",
+    q: "quality",
+    t: "targetKB",
+    w: "maxW",
+    h: "maxH",
+    s: "suffix",
+    m: "minQuality"
+  },
+  default: {
+    format: "auto",
+    quality: 85,
+    minQuality: 40,
+    suffix: "min",
+    outDir: ""
+  }
+});
+
+const patterns = args._;
+if (patterns.length === 0) {
+  console.error(`img-squeeze
+Usage:
+  img-squeeze "<glob>" [--outDir dist] [--format auto|jpeg|png|webp|avif]
+               [--quality 85] [--minQuality 40] [--targetKB 200]
+               [--maxW 1920] [--maxH 1080] [--suffix min] [--keepMeta]
+
+Examples:
+  img-squeeze "images/**/*.{jpg,png}" --outDir dist --targetKB 200
+  img-squeeze input.jpg --format webp --quality 80
+`);
+  process.exit(1);
+}
+
+const opts = {
+  outDir: args.outDir || undefined,
+  format: args.format,
+  quality: Number(args.quality),
+  minQuality: Number(args.minQuality),
+  targetKB: args.targetKB ? Number(args.targetKB) : undefined,
+  maxW: args.maxW ? Number(args.maxW) : undefined,
+  maxH: args.maxH ? Number(args.maxH) : undefined,
+  stripMeta: !args.keepMeta,
+  suffix: args.suffix
+};
+
+squeezeMany(patterns, opts).then(list => {
+  const ok = list.filter(x => !x.error);
+  const bad = list.filter(x => x.error);
+  for (const r of ok) {
+    console.log(`${r.input}  ->  ${r.output}  (${r.kb} KB, q=${r.qualityUsed}, fmt=${r.format})`);
+  }
+  if (bad.length) {
+    console.error("\nErrors:");
+    for (const e of bad) console.error(` - ${e.input}: ${e.error}`);
+    process.exitCode = 1;
+  }
+});

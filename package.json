@@ -1,0 +1,24 @@
+{
+  "name": "img-squeeze",
+  "version": "1.0.0",
+  "description": "Tiny Node.js tool to compress images by quality/size/resize with sharp. Supports JPG, PNG, WebP, AVIF.",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "img-squeeze": "./bin/img-squeeze"
+  },
+  "scripts": {
+    "test": "node -e \"console.log('img-squeeze ready')\""
+  },
+  "keywords": ["image", "compress", "resize", "jpeg", "png", "webp", "avif", "sharp", "image-compress", "programmerhasan"],
+  "author": "ProgrammerHasan",
+  "license": "MIT",
+  "dependencies": {
+    "globby": "^14.0.2",
+    "minimist": "^1.2.8",
+    "sharp": "^0.33.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
